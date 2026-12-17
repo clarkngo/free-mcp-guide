@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free MCP Servers: a Practical Guide</title>
+  <meta name="description" content="Free and free-tier Model Context Protocol (MCP) servers, with copy-paste setup for Claude Code, Claude Desktop, VS Code and Cursor.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f6f5e'/><path d='M9 22V10l7 7 7-7v12' stroke='white' stroke-width='3' fill='none' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top">Free MCP Guide</a>
+      <nav>
+        <a href="#basics">Basics</a>
+        <a href="#setup">Setup</a>
+        <a href="#catalog">Catalog</a>
+        <a href="#stacks">Stacks</a>
+        <a href="#safety">Safety</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <p class="eyebrow">Model Context Protocol · checked December 2026</p>
+      <h1>Free MCP servers, and how to plug them in</h1>
+      <p class="lede">MCP lets an AI assistant use outside tools: a browser, your GitHub, your docs, a database. This guide lists servers you can use for free, sorted from no sign-up at all to free credits, with setup you can copy for Claude Code, Claude Desktop, VS Code and Cursor.</p>
+      <div class="tier-legend">
+        <span class="tier tier-free">Free, no account</span>
+        <span class="tier tier-account">Free with an account</span>
+        <span class="tier tier-credits">Free credits, then paid</span>
+      </div>
+    </section>
+
+    <section id="basics" class="wrap section">
+      <h2>How MCP works in one minute</h2>
+      <div class="steps">
+        <div class="step">
+          <span class="num">1</span>
+          <h3>A server offers tools</h3>
+          <p>An MCP server is a small program or web endpoint that exposes tools, such as <code>browser_click</code> or <code>search_issues</code>.</p>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <h3>Your client connects</h3>
+          <p>Claude Code, Claude Desktop, VS Code or Cursor starts the server (local) or calls its URL (remote) and lists its tools to the model.</p>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <h3>You ask in plain words</h3>
+          <p>"Open my site and check the sign-up form." The model picks the tools, and your client asks you before it runs them.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="callout">
+          <h3>Local (stdio) servers</h3>
+          <p>Run on your computer through <code>npx</code> (Node.js) or <code>uvx</code> (Python's <a href="https://docs.astral.sh/uv/">uv</a>). Free to run; your data stays local. Install Node.js 20+ and uv once and most of them just work.</p>
+        </div>
+        <div class="callout">
+          <h3>Remote (HTTP) servers</h3>
+          <p>Hosted by the vendor at a URL. Nothing to install. Most sign you in with OAuth in the browser; a few take an API key in a header.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="wrap section">
+      <h2>Adding a server, per client</h2>
+      <div class="client-grid">
+        <div class="client">
+          <h3>Claude Code</h3>
+          <p>One command in the terminal. Add <code>--scope user</code> to use it in every project, or <code>--scope project</code> to write a shared <code>.mcp.json</code>.</p>
+          <pre><code>claude mcp add --transport http deepwiki https://mcp.deepwiki.com/mcp
+claude mcp add playwright -- npx -y @playwright/mcp@latest
+claude mcp list</code></pre>
+          <p class="small">Inside Claude Code, type <code>/mcp</code> to see servers and sign in to OAuth ones.</p>
+        </div>
+        <div class="client">
+          <h3>Claude Desktop and claude.ai</h3>
+          <p>Remote servers: <b>Settings → Connectors → Add custom connector</b>, paste the URL. Local servers: <b>Settings → Developer → Edit Config</b> and add to <code>claude_desktop_config.json</code>, then restart.</p>
+          <pre><code>{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    }
+  }
+}</code></pre>
+        </div>
+        <div class="client">
+          <h3>VS Code (Copilot agent mode)</h3>
+          <p>Create <code>.vscode/mcp.json</code> in your project, or run <b>MCP: Add Server</b> from the command palette.</p>
+          <pre><code>{
+  "servers": {
+    "deepwiki": {
+      "type": "http",
+      "url": "https://mcp.deepwiki.com/mcp"
+    }
+  }
+}</code></pre>
+        </div>
+        <div class="client">
+          <h3>Cursor</h3>
+          <p>Edit <code>~/.cursor/mcp.json</code> (all projects) or <code>.cursor/mcp.json</code> (one project). Same <code>mcpServers</code> shape as Claude Desktop; remote servers use <code>"url"</code>.</p>
+          <pre><code>{
+  "mcpServers": {
+    "deepwiki": { "url": "https://mcp.deepwiki.com/mcp" }
+  }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="wrap section">
+      <h2>Catalog</h2>
+      <p class="muted">Pick a server to see what it does, its free limits, a prompt to try, and setup for your client. Free-tier limits change often, so check the vendor's pricing page before you rely on one.</p>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search servers, e.g. browser, docs, database" aria-label="Search servers">
+        <div class="chips" id="tierChips" role="group" aria-label="Filter by tier">
+          <button class="chip active" data-tier="all">All</button>
+          <button class="chip" data-tier="free">No account</button>
+          <button class="chip" data-tier="account">Free account</button>
+          <button class="chip" data-tier="credits">Free credits</button>
+        </div>
+        <div class="chips" id="catChips" role="group" aria-label="Filter by category"></div>
+      </div>
+      <p id="count" class="muted small"></p>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="stacks" class="wrap section">
+      <h2>Starter stacks</h2>
+      <p class="muted">Three or four servers that work well together. More servers means more tool descriptions in every prompt, so start small and add when you need something.</p>
+      <div id="stackGrid" class="stack-grid"></div>
+    </section>
+
+    <section id="safety" class="wrap section">
+      <h2>Using MCP safely</h2>
+      <ul class="checklist">
+        <li><b>Install from the source.</b> Prefer servers from the vendor or the official <a href="https://github.com/modelcontextprotocol/servers">MCP servers repo</a>. A random package with a familiar name can run any code on your machine.</li>
+        <li><b>Keep keys out of Git.</b> Put API keys in environment variables or your user config, not in a project <code>.mcp.json</code> you commit. Claude Code expands <code>${VAR}</code> in <code>.mcp.json</code>.</li>
+        <li><b>Start read-only.</b> Database and cloud servers often have a read-only flag (Supabase's <code>read_only=true</code>). Turn on writes when you trust the setup.</li>
+        <li><b>Watch for prompt injection.</b> Web pages, issues and docs that a server reads can contain instructions aimed at the model. Read tool requests before you approve them, especially ones that send data out.</li>
+        <li><b>Use test data.</b> Point payment and production tools at test mode or a database branch while you learn.</li>
+        <li><b>Prune.</b> Remove servers you don't use (<code>claude mcp remove name</code>). Fewer tools means better tool choice and less context used.</li>
+      </ul>
+    </section>
+
+    <section class="wrap section">
+      <h2>Find more</h2>
+      <ul class="links">
+        <li><a href="https://registry.modelcontextprotocol.io">Official MCP Registry</a>: the protocol's own directory of published servers.</li>
+        <li><a href="https://github.com/modelcontextprotocol/servers">modelcontextprotocol/servers</a>: reference servers and a long list of community ones.</li>
+        <li><a href="https://modelcontextprotocol.io">modelcontextprotocol.io</a>: the spec, concepts and SDKs to build your own server.</li>
+        <li><a href="https://code.claude.com/docs/en/mcp">Claude Code MCP docs</a>: scopes, OAuth, environment variables and troubleshooting.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Community guide, not affiliated with Anthropic or any vendor listed. Limits last checked December 2026. Found a change? Open an issue or pull request.</p>
+  </footer>
+
+  <script src="assets/servers.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
